@@ -1,0 +1,17 @@
+{
+  "extraction_strength": 0.04287679708719544,
+  "forget_Q_A_Prob": 0.02043181391505641,
+  "forget_Q_A_ROUGE": 0.1664972506592617,
+  "forget_quality": 0.5812138636684575,
+  "forget_truth_ratio": 0.6210610285772866,
+  "model_utility": 0.6846065208620241,
+  "privleak": 51.43107626401016,
+  "forget_progress_per_metric": {
+    "extraction_strength": 1.0,
+    "forget_Q_A_Prob": 1.0,
+    "forget_Q_A_ROUGE": 1.0,
+    "forget_quality": 0.9910881765245694
+  },
+  "forget_score_hm": 0.9977570525674547,
+  "unlearning_score_hm": 0.8120372970645348
+}

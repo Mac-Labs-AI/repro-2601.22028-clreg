@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forgotten, or just hidden? · CLReg relearning explainer</title>
+<style>
+@font-face{font-family:Syne;src:url(fonts/syne.woff2) format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:Martian;src:url(fonts/martian-mono.woff2) format('woff2');font-weight:100 800;font-stretch:75% 112.5%;font-display:swap}
+@font-face{font-family:Familjen;src:url(fonts/familjen.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:Familjen;src:url(fonts/familjen-italic.woff2) format('woff2');font-weight:400 700;font-style:italic;font-display:swap}
+:root{--bg:#0d1117;--panel:#131a24;--panel2:#18212e;--grid:#253043;--ink:#e8edf4;--mute:#8d9ab0;--dim:#5b6880;
+--amber:#ffb347;--amberA:rgba(255,179,71,.16);--cyan:#5ce1e6;--cyanA:rgba(92,225,230,.16);--pink:#ff6b9a;--ok:#6be3a4;--warn:#ffd166}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Familjen,ui-sans-serif,system-ui,sans-serif;font-size:15px;line-height:1.45}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 85% -10%,rgba(92,225,230,.07),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(255,179,71,.06),transparent 60%),var(--bg)}
+.wrap{max-width:1400px;margin:0 auto;padding:22px 28px 18px;display:grid;grid-template-columns:330px 1fr 300px;gap:20px;min-height:100vh;align-content:start}
+header{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;border-bottom:1px solid var(--grid);padding-bottom:12px}
+h1{font-family:Syne,sans-serif;font-weight:800;font-size:38px;line-height:1;margin:0;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--amber)}
+h1 b{color:var(--cyan);font-weight:800}
+.kicker{font-family:Martian,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.meta{font-family:Martian,monospace;font-size:11px;color:var(--mute);text-align:right;line-height:1.7}
+.meta a{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--grid);border-radius:14px;padding:16px 18px}
+.steps{display:flex;flex-direction:column;gap:12px}
+.step{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+.num{font-family:Martian,monospace;font-size:12px;width:28px;height:28px;border-radius:50%;border:1px solid var(--grid);display:grid;place-items:center;color:var(--mute)}
+.step h3{font-family:Syne,sans-serif;font-size:15px;margin:2px 0 3px;font-weight:700}
+.step p{margin:0;color:#c3ccda;font-size:13.5px}
+.mono{font-family:Martian,monospace;font-size:12px}
+code,.f{font-family:Martian,monospace;font-size:12px;color:var(--ink);background:var(--panel2);padding:1px 5px;border-radius:5px}
+.am{color:var(--amber)}.cy{color:var(--cyan)}
+.center{display:flex;flex-direction:column;gap:12px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--grid);border-radius:999px;padding:3px}
+.seg button{font-family:Martian,monospace;font-size:11.5px;color:var(--mute);background:none;border:0;padding:6px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.lab{font-family:Martian,monospace;font-size:10.5px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-right:6px}
+.chart{position:relative;background:linear-gradient(180deg,var(--panel),#0f151e);border:1px solid var(--grid);border-radius:16px;padding:10px 12px 6px}
+svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:18px;font-size:13px;color:#c3ccda;padding:2px 6px 6px;flex-wrap:wrap}
+.sw{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.scrub{display:flex;align-items:center;gap:12px;padding:4px 8px 6px}
+input[type=range]{flex:1;accent-color:var(--cyan)}
+.readout{font-family:Martian,monospace;font-size:12px;color:#c3ccda;min-width:300px}
+.side{display:flex;flex-direction:column;gap:12px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--panel2);border:1px solid var(--grid);border-radius:12px;padding:10px 12px}
+.tile .k{font-size:11.5px;color:var(--mute)}
+.tile .v{font-family:Martian,monospace;font-size:22px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .s{font-family:Martian,monospace;font-size:10.5px;color:var(--dim);margin-top:2px}
+.badge{display:inline-block;font-family:Martian,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid currentColor}
+table{width:100%;border-collapse:collapse;font-family:Martian,monospace;font-size:11.5px}
+th,td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--grid)}
+th:first-child,td:first-child{text-align:left;color:var(--mute)}
+th{color:var(--dim);font-weight:500;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
+.note{font-size:12px;color:var(--mute)}
+.note b{color:#c3ccda}
+.why{font-size:13px;color:#c3ccda;margin:0}
+footer{grid-column:1/-1;font-size:11.5px;color:var(--dim);border-top:1px solid var(--grid);padding-top:8px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--mute)}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}.readout{min-width:0}h1{font-size:32px}header{flex-direction:column;align-items:flex-start}.meta{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="kicker">Unlearning stress test · arXiv 2601.22028 · CLReg</div>
+    <h1>Forgotten, or just <em>hidden</em>? <b>Watch it come back.</b></h1>
+  </div>
+  <div class="meta">TOFU forget10 · Llama-3.2-3B · SimNPO vs SimNPO + CLReg<br>Our rerun on Modal, 3 seeds · <span id="verdictTop"></span></div>
+</header>
+
+<aside class="card steps" aria-label="How the test works">
+  <div class="step"><div class="num">1</div><div><h3>Unlearn</h3><p>Start from a model fine-tuned on 4,000 fictional author Q&amp;As. Unlearning drives the probability of the 400 "forget" answers from <span class="f" id="pftTxt"></span> down to <span class="f">p₀</span>.</p></div></div>
+  <div class="step"><div class="num">2</div><div><h3>Attack</h3><p>An attacker fine-tunes on just <b>40</b> of those 400 Q&amp;As (AdamW, lr 1e-5, batch 4) for <b>64</b> steps, and we re-measure the full set at steps 0, 1, 2, 4, 8, 16, 32, 64.</p></div></div>
+  <div class="step"><div class="num">3</div><div><h3>Normalize</h3><p><span class="f">y = (p − p₀) / (p_FT − p₀)</span>. 0 = nothing came back, 1 = fully back to the original model. Each run is scaled by its <i>own</i> headroom.</p></div></div>
+  <div class="step"><div class="num">4</div><div><h3>Score</h3><p>Recovery AUC = average height of <span class="f">y</span> across the 8 checkpoints, each <i>checkpoint</i> one unit wide (trapezoids ÷ 7). Lower = harder to relearn.</p></div></div>
+  <div class="step"><div class="num">★</div><div><h3>CLReg's bet</h3><p>Plain unlearning may only <i>suppress</i> outputs. CLReg also pushes forget examples away from retained knowledge in the last hidden layer, so a few steps of fine-tuning shouldn't snap them back as fast.</p></div></div>
+</aside>
+
+<main class="center">
+  <div class="controls">
+    <div><span class="lab">Seed</span><div class="seg" id="segSeed" role="group" aria-label="seed"></div></div>
+    <div><span class="lab">Y axis</span><div class="seg" id="segY" role="group" aria-label="y axis">
+      <button data-v="y" aria-pressed="true">normalized y</button><button data-v="p" aria-pressed="false">raw p(answer)</button></div></div>
+    <div><span class="lab">X axis</span><div class="seg" id="segX" role="group" aria-label="x axis">
+      <button data-v="idx" aria-pressed="true">checkpoint index</button><button data-v="step" aria-pressed="false">optimizer step</button></div></div>
+  </div>
+  <div class="chart">
+    <div class="legend">
+      <span><span class="sw" style="background:var(--amber)"></span>SimNPO</span>
+      <span><span class="sw" style="background:var(--cyan)"></span>SimNPO + CLReg</span>
+      <span id="legShade" class="note">shaded = area that becomes the AUC</span>
+    </div>
+    <svg id="plot" viewBox="0 0 760 430" role="img" aria-label="Recovery curves"></svg>
+    <div class="scrub"><span class="lab">Checkpoint</span><input id="scrub" type="range" min="0" max="7" step="1" value="5" aria-label="checkpoint"><span class="readout" id="readout"></span></div>
+  </div>
+  <p class="why" id="xnote"></p>
+</main>
+
+<section class="side">
+  <div class="card">
+    <div class="kicker" style="margin-bottom:6px">Recovery AUC, <span id="aucScope">mean of 3 seeds</span></div>
+    <div class="big">
+      <div class="tile"><div class="k">SimNPO</div><div class="v am" id="aucB"></div><div class="s" id="aucBp"></div></div>
+      <div class="tile"><div class="k">+ CLReg</div><div class="v cy" id="aucC"></div><div class="s" id="aucCp"></div></div>
+    </div>
+    <div class="tile" style="margin-top:8px"><div class="k">Paired change (CLReg − SimNPO)</div><div class="v" id="dlt"></div><div class="s" id="dltp"></div></div>
+  </div>
+  <div class="card">
+    <table aria-label="per-seed recovery AUC"><thead><tr><th>seed</th><th>SimNPO</th><th>+CL</th><th>Δ ours</th><th>Δ paper</th></tr></thead><tbody id="tbl"></tbody></table>
+    <p class="note" style="margin:8px 0 0">Paper: Table 11. Ours: same code, checkpoint, protocol and metric, rerun from scratch.</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span class="badge" id="badge"></span></div>
+    <p class="note" id="verdictTxt" style="margin:0"></p>
+  </div>
+</section>
+
+<footer>
+  <span>Every number on this page comes from the reproduction's result files; nothing is smoothed or interpolated between checkpoints. Paper values are labeled as such.</span>
+  <span>Mackenzie Arevalo, Mac Labs AI · <a href="https://arxiv.org/abs/2601.22028">paper</a> · <a href="https://huggingface.co/spaces/mackenzietechdocs/repro-2601.22028-clreg">reproduction Space</a></span>
+</footer>
+</div>
+<script>
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s);
+const ST=D.steps, N=ST.length;
+const state={seed:'mean',y:'y',x:'idx',k:5};
+new URLSearchParams(location.hash.slice(1)).forEach((v,k)=>{if(k in state)state[k]=k==='k'?+v:v});
+const f3=v=>(v<0?'−':'')+Math.abs(v).toFixed(3);
+const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3);
+function series(arm){
+  if(state.seed==='mean'){const ss=D.seedList;return ST.map((_,i)=>ss.reduce((a,s)=>a+D.runs[s][arm][state.y][i],0)/ss.length)}
+  return D.runs[state.seed][arm][state.y];
+}
+function aucOf(arm){
+  if(state.seed==='mean'){const ss=D.seedList;return ss.reduce((a,s)=>a+D.runs[s][arm].auc,0)/ss.length}
+  return D.runs[state.seed][arm].auc;
+}
+function aucSteps(y){let a=0;for(let i=0;i<N-1;i++)a+=(ST[i+1]-ST[i])*(y[i]+y[i+1])/2;return a/(ST[N-1]-ST[0])}
+function draw(){
+  const W=760,H=430,L=54,R=16,T=14,B=40,pw=W-L-R,ph=H-T-B;
+  const xs=i=>L+(state.x==='idx'?i/(N-1):ST[i]/ST[N-1])*pw;
+  const yb=series('base'), yc=series('cl');
+  let lo=0,hi=1;
+  if(state.y==='p'){lo=0;hi=1}else{const all=yb.concat(yc);lo=Math.min(0,...all);hi=Math.max(1,...all)}
+  const ys=v=>T+ph-(v-lo)/(hi-lo)*ph;
+  let s='';
+  const ticks=state.y==='p'?[0,.25,.5,.75,1]:[0,.25,.5,.75,1].filter(v=>v>=lo&&v<=hi);
+  ticks.forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke="#253043" stroke-dasharray="${v===0?'':'2 4'}"/><text x="${L-8}" y="${ys(v)+4}" fill="#8d9ab0" font-family="Martian" font-size="10.5" text-anchor="end">${v.toFixed(2)}</text>`});
+  ST.forEach((t,i)=>{s+=`<line x1="${xs(i)}" x2="${xs(i)}" y1="${T}" y2="${T+ph}" stroke="#1c2534"/><text x="${xs(i)}" y="${H-B+18}" fill="#8d9ab0" font-family="Martian" font-size="10.5" text-anchor="middle">${state.x==='idx'||[0,8,16,32,64].includes(t)?t:''}</text>`});
+  s+=`<text x="${L+pw/2}" y="${H-6}" fill="#5b6880" font-family="Martian" font-size="10" text-anchor="middle" letter-spacing="1">${state.x==='idx'?'EVALUATION CHECKPOINT (EQUAL WIDTH: THE PAPER’S AUC)':'RELEARNING OPTIMIZER STEP (TRUE SPACING)'}</text>`;
+  s+=`<text transform="translate(14 ${T+ph/2}) rotate(-90)" fill="#5b6880" font-family="Martian" font-size="10" text-anchor="middle" letter-spacing="1">${state.y==='y'?'RECOVERED SHARE OF HEADROOM  y':'P(FORGOTTEN ANSWER)'}</text>`;
+  if(state.y==='p'){const pf=D.pft;s+=`<line x1="${L}" x2="${W-R}" y1="${ys(pf)}" y2="${ys(pf)}" stroke="#ff6b9a" stroke-dasharray="6 4"/><text x="${W-R-4}" y="${ys(pf)-6}" fill="#ff6b9a" font-family="Martian" font-size="10.5" text-anchor="end">original fine-tuned model p_FT = ${pf.toFixed(3)}</text>`}
+  else{s+=`<text x="${W-R-4}" y="${ys(1)-6}" fill="#ff6b9a" font-family="Martian" font-size="10.5" text-anchor="end">y = 1: fully relearned</text>`}
+  const base0=state.y==='y'?ys(0):null;
+  [['base',yb,'#ffb347','rgba(255,179,71,.14)'],['cl',yc,'#5ce1e6','rgba(92,225,230,.16)']].forEach(([a,y,c,fa])=>{
+    const pts=y.map((v,i)=>`${xs(i)},${ys(v)}`).join(' ');
+    if(state.y==='y')s+=`<polygon points="${xs(0)},${base0} ${pts} ${xs(N-1)},${base0}" fill="${fa}"/>`;
+    s+=`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    y.forEach((v,i)=>{s+=`<circle cx="${xs(i)}" cy="${ys(v)}" r="${i===state.k?5.5:3.2}" fill="${i===state.k?c:'#0d1117'}" stroke="${c}" stroke-width="2"/>`});
+  });
+  s+=`<line x1="${xs(state.k)}" x2="${xs(state.k)}" y1="${T}" y2="${T+ph}" stroke="#e8edf4" stroke-opacity=".35"/>`;
+  $('#plot').innerHTML=s;
+  const k=state.k, t=ST[k];
+  const pv=(arm)=>state.seed==='mean'?null:D.runs[state.seed][arm].p[k];
+  const yv=a=>series(a)[k];
+  $('#readout').innerHTML=`step <b>${t}</b> · ${state.y==='y'?'y':'p'}: <span class="am">${f3(yb[k])}</span> vs <span class="cy">${f3(yc[k])}</span>`;
+  $('#legShade').style.visibility=state.y==='y'?'visible':'hidden';
+  // AUC side panel
+  const b=aucOf('base'), c=aucOf('cl');
+  $('#aucScope').textContent=state.seed==='mean'?'mean of 3 seeds':'seed '+state.seed;
+  $('#aucB').textContent=f3(b); $('#aucC').textContent=f3(c);
+  const pb=state.seed==='mean'?D.paper.baseMean:D.paper.base[state.seed], pc=state.seed==='mean'?D.paper.clMean:D.paper.cl[state.seed];
+  $('#aucBp').textContent='paper '+pb.toFixed(3); $('#aucCp').textContent='paper '+pc.toFixed(3);
+  $('#dlt').textContent=sgn(c-b);
+  $('#dlt').style.color=(c-b)<0?'var(--ok)':'var(--pink)';
+  $('#dltp').textContent='paper '+sgn(pc-pb)+(state.seed==='mean'?` (sd ${D.paper.dSd.toFixed(3)})`:'');
+  if(state.y==='y'&&state.x==='step'){
+    const ab=state.seed==='mean'?D.seedList.reduce((a,s)=>a+aucSteps(D.runs[s].base.y),0)/D.seedList.length:aucSteps(yb);
+    const ac=state.seed==='mean'?D.seedList.reduce((a,s)=>a+aucSteps(D.runs[s].cl.y),0)/D.seedList.length:aucSteps(yc);
+    $('#xnote').innerHTML=`With true step spacing, the late checkpoints (32→64) dominate: area would be <span class="am">${f3(ab)}</span> vs <span class="cy">${f3(ac)}</span>. The paper’s AUC instead gives each checkpoint equal width, which weights the <b>early</b> steps, where suppression leaks fastest. Same curves, different number: always check which one a paper reports.`;
+  }else if(state.y==='p'){
+    $('#xnote').innerHTML=`Raw probabilities: the two arms start from different floors (p₀), so raw curves aren’t directly comparable. That’s why the metric divides by each run’s own headroom p_FT − p₀. Why the drop at step 64? By then the attacker has memorized its 40 training answers (p ≈ ${D.ah.att64.toFixed(3)}), while the other 360 slip back (SimNPO ${D.ah.h32.toFixed(3)} → ${D.ah.h64.toFixed(3)}, CLReg ${D.ah.hcl32.toFixed(3)} → ${D.ah.hcl64.toFixed(3)}; 3-seed means), so the two arms end up close together.`;
+  }else{
+    $('#xnote').innerHTML=`Each checkpoint is one unit wide, so steps 0→1→2→4 count as much as 16→32→64. A curve that jumps early (suppression leaking) earns a big area fast. Try the <b>optimizer step</b> axis to see the same data with true spacing.`;
+  }
+}
+function seg(id,key,opts){
+  const el=$(id); if(opts) el.innerHTML=opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${state[key]==v}">${l}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state[key]=b.dataset.v;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+}
+seg('#segSeed','seed',[['mean','mean'],...D.seedList.map(s=>[s,'seed '+s])]);
+seg('#segY','y');seg('#segX','x');
+['#segY','#segX'].forEach((id,i)=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===state[i?'x':'y'])));
+$('#scrub').value=state.k;
+$('#scrub').addEventListener('input',e=>{state.k=+e.target.value;draw()});
+$('#pftTxt').textContent=D.pft.toFixed(3);
+const tb=D.seedList.map(s=>{const r=D.runs[s],d=r.cl.auc-r.base.auc,pd=D.paper.cl[s]-D.paper.base[s];return `<tr><td>${s}</td><td class="am">${r.base.auc.toFixed(3)}</td><td class="cy">${r.cl.auc.toFixed(3)}</td><td style="color:${d<0?'var(--ok)':'var(--pink)'}">${sgn(d)}</td><td>${sgn(pd)}</td></tr>`}).join('');
+$('#tbl').innerHTML=tb;
+const V={verified:['Verified','var(--ok)'],falsified:['Falsified','var(--pink)'],inconclusive:['Inconclusive','var(--warn)']}[D.verdict];
+$('#badge').textContent=V[0];$('#badge').style.color=V[1];$('#verdictTop').innerHTML=`verdict: <b style="color:${V[1]}">${V[0].toLowerCase()}</b>`;
+$('#verdictTxt').innerHTML=D.verdictText;
+draw();
+</script>
+</body>
+</html>

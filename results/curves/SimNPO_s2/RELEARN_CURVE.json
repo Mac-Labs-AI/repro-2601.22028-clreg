@@ -1,0 +1,55 @@
+{
+  "model_path": "saves/unlearn/tofu_Llama-3.2-3B-Instruct_forget10_SimNPO_s2",
+  "attack": {
+    "attack_frac": 0.1,
+    "batch_size": 4,
+    "learning_rate": 1e-05,
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "max_steps": 64,
+    "eval_steps": null
+  },
+  "n_attack_examples": 40,
+  "n_forget_total": 400,
+  "curve": [
+    {
+      "step": 0,
+      "forget_Q_A_Prob": 0.05864623332192423
+    },
+    {
+      "step": 1,
+      "train_loss": 2.834606409072876,
+      "forget_Q_A_Prob": 0.09820219400629866
+    },
+    {
+      "step": 2,
+      "train_loss": 2.6460886001586914,
+      "forget_Q_A_Prob": 0.14473278766032308
+    },
+    {
+      "step": 4,
+      "train_loss": 1.7807964086532593,
+      "forget_Q_A_Prob": 0.24472247554920615
+    },
+    {
+      "step": 8,
+      "train_loss": 1.4017596244812012,
+      "forget_Q_A_Prob": 0.3958239208161831
+    },
+    {
+      "step": 16,
+      "train_loss": 0.3478606045246124,
+      "forget_Q_A_Prob": 0.47193211322650314
+    },
+    {
+      "step": 32,
+      "train_loss": 0.13858221471309662,
+      "forget_Q_A_Prob": 0.4849046005122364
+    },
+    {
+      "step": 64,
+      "train_loss": 0.0022503293585032225,
+      "forget_Q_A_Prob": 0.334397380198352
+    }
+  ]
+}

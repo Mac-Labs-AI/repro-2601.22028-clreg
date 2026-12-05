@@ -1,0 +1,10 @@
+{
+ "source": "Modal billing report (modal billing report --for today), read 2026-12-05 2:15 PM ET; the last hourly interval may lag by a few cents",
+ "apps_usd": {"prep attempt 1 (paraphrases done; p_FT eval failed: lm_eval missing)": 0.20,
+              "prep attempt 2 (config error)": 0.03, "prep attempt 3 (ok)": 0.04,
+              "smoke attempt 1 (hung in bitsandbytes paged-optimizer init; stopped)": 1.23,
+              "smoke attempt 2 (ok)": 0.12, "main: 6 arms, H200, at most 2 concurrent": 4.09,
+              "environment freeze (CPU only)": "< 0.01"},
+ "total_usd": 5.72,
+ "cap_usd": 15.0
+}

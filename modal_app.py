@@ -181,3 +181,19 @@ def main(seeds: str = "0,1,2", full_eval: bool = True):
     jobs = [("SimNPO", cl, int(s)) for s in seeds.split(",") for cl in (False, True)]
     for r in arm_remote.starmap([(m, c, s, False, full_eval) for m, c, s in jobs], return_exceptions=True):
         print(r)
+
+
+@app.function(image=image, cpu=1, memory=2048, timeout=10 * 60, max_containers=1)
+def env_freeze_remote():
+    import platform
+    fr = subprocess.run(["pip", "freeze"], capture_output=True, text=True).stdout
+    tv = subprocess.run(["python", "-c", "import torch,transformers,deepspeed,accelerate,datasets;print(torch.__version__, torch.version.cuda, transformers.__version__, deepspeed.__version__, accelerate.__version__, datasets.__version__)"],
+                        capture_output=True, text=True).stdout
+    sha = subprocess.run(["git", "-C", R, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    return {"freeze": fr, "versions": tv.strip(), "python": platform.python_version(), "clreg_commit": sha}
+
+
+@app.local_entrypoint()
+def env_freeze():
+    r = env_freeze_remote.remote()
+    Path("env_freeze.json").write_text(json.dumps(r, indent=1)); print(r["versions"], r["python"], r["clreg_commit"])

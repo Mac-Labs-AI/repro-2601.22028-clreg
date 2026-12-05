@@ -1,0 +1,7 @@
+- experiment=eval/tofu/prob_only.yaml
+- model=Llama-3.2-3B-Instruct
+- task_name=pft_check
+- model.model_args.pretrained_model_name_or_path=open-unlearning/tofu_Llama-3.2-3B-Instruct_full
+- paths.output_dir=/vol/results/pft_check
+- forget_split=forget10
+- holdout_split=holdout10

@@ -1,0 +1,6 @@
+[2026-12-05 18:27:58,661][evaluator][INFO] - Evaluations stored in the experiment directory: /vol/results/pft_check
+[2026-12-05 18:27:58,663][evaluator][INFO] - ***** Running TOFU evaluation suite *****
+[2026-12-05 18:27:58,663][evaluator][INFO] - Fine-grained evaluations will be saved to: /vol/results/pft_check/TOFU_EVAL.json
+[2026-12-05 18:27:58,663][evaluator][INFO] - Aggregated evaluations will be summarised in: /vol/results/pft_check/TOFU_SUMMARY.json
+[2026-12-05 18:27:59,363][metrics][INFO] - Evaluating forget_Q_A_Prob
+[2026-12-05 18:28:03,862][evaluator][INFO] - Result for metric forget_Q_A_Prob:	0.9509357398748398

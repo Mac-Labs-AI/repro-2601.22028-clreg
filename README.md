@@ -5,7 +5,7 @@
 Paper: [arXiv:2601.22028](https://arxiv.org/abs/2601.22028) by Haoran Tang and Rajiv Khanna. Author code:
 [HaoranTang/CLReg](https://github.com/HaoranTang/CLReg) at `15f5245` (the claim card's `3d055fa` is README-only).
 
-**Status: verified.** In three matched TOFU Llama-3.2-3B reruns on Modal, SimNPO + CLReg has a lower normalized
+**Status: reproduced (verified).** In three matched TOFU Llama-3.2-3B reruns on Modal, SimNPO + CLReg has a lower normalized
 recovery AUC than SimNPO under the fixed 64-step relearning attack in every seed: paired change −0.088 ± 0.007
 (paper −0.101 ± 0.032). Absolute AUCs: SimNPO 0.261 ± 0.008 (paper 0.329 ± 0.021), +CL 0.173 ± 0.001
 (paper 0.228 ± 0.012). Modal spend: $5.72 including failed attempts.

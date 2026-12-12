@@ -12,10 +12,10 @@ recovery AUC than SimNPO under the fixed 64-step relearning attack in every seed
 
 ## Links
 
-- Hugging Face Space (private): [mackenzietechdocs/repro-2601.22028-clreg](https://huggingface.co/spaces/mackenzietechdocs/repro-2601.22028-clreg)
-- Traces dataset (private): [mackenzietechdocs/repro-2601.22028-clreg-traces](https://huggingface.co/datasets/mackenzietechdocs/repro-2601.22028-clreg-traces)
-- Explainer Space (private): [mackenzietechdocs/explainer-2601.22028-clreg](https://huggingface.co/spaces/mackenzietechdocs/explainer-2601.22028-clreg)
-- Hub index (private): [Mac-Labs-AI/neurips-2026-reproductions](https://github.com/Mac-Labs-AI/neurips-2026-reproductions)
+- Hugging Face Space: [mackenzietechdocs/repro-2601.22028-clreg](https://huggingface.co/spaces/mackenzietechdocs/repro-2601.22028-clreg)
+- Traces dataset: [mackenzietechdocs/repro-2601.22028-clreg-traces](https://huggingface.co/datasets/mackenzietechdocs/repro-2601.22028-clreg-traces)
+- Explainer Space: [mackenzietechdocs/explainer-2601.22028-clreg](https://huggingface.co/spaces/mackenzietechdocs/explainer-2601.22028-clreg)
+- Hub index: [Mac-Labs-AI/neurips-2026-reproductions](https://github.com/Mac-Labs-AI/neurips-2026-reproductions)
 
 ## Layout
 
